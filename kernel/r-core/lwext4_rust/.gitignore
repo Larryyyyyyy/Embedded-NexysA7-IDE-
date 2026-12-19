@@ -1,0 +1,4 @@
+/target
+Cargo.lock
+c/lwext4/liblwext4-*.a
+c/lwext4/build_*

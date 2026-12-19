@@ -1,0 +1,25 @@
+[build]
+target = "riscv64gc-unknown-none-elf"
+
+[source.crates-io]
+replace-with = "rsproxy-sparse"
+
+[source.rsproxy]
+registry = "https://rsproxy.cn/crates.io-index/"
+
+[source.rsproxy-sparse]
+registry = "sparse+https://rsproxy.cn/index/"
+
+[registries.rsproxy]
+index = "https://rsproxy.cn/crates.io-index/"
+
+[target.riscv64gc-unknown-none-elf]
+rustflags = [
+    "-Clink-args=-Tsrc/linker-rv.ld",
+]
+
+[target.loongarch64-unknown-none]
+rustflags = [
+    "-Clink-args=-Tsrc/linker-la.ld",
+    "-Ctarget-feature=-ual",
+]

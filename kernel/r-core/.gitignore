@@ -1,0 +1,8 @@
+.*/*
+!.vscode/settings.json
+os/target/*
+os/src/link_app.S
+os/Cargo.lock
+user/target/*
+user/Cargo.lock
+user/src/bin/right.txt

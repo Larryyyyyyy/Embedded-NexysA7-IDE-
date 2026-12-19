@@ -1,0 +1,32 @@
+[package]
+name = "os"
+version = "0.1.0"
+authors = ["Yifan Wu <shinbokuow@163.com>"]
+edition = "2021"
+
+[features]
+default = []
+board-vf2 = ["dep:visionfive2-sd"]
+board-nexys = []
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[dependencies]
+lazy_static = { version = "1.4.0", features = ["spin_no_std"] }
+log = "0.4"
+buddy_system_allocator = "0.6"
+bitflags = "1.2.1"
+xmas-elf = "0.7.0"
+spin = "0.9.8"
+lwext4_rust = { path = "../lwext4_rust", default-features = false, features = ["log"]}
+fdt = "0.1"
+isomorphic_drivers = { path = "../isomorphic_drivers", default-features = false, features = ["log"]}
+
+[target.'cfg(target_arch = "riscv64")'.dependencies]
+riscv = { path = "../riscv", features = ["inline-asm"] }
+virtio-drivers-la = { path = "../virtio-drivers-la" }
+visionfive2-sd = { path = "../visionfive2-sd", optional = true }
+
+[target.'cfg(target_arch = "loongarch64")'.dependencies]
+loongArch64 = "0.2.4"
+virtio-drivers-la = { path = "../virtio-drivers-la" }

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nexys A7 RV64GC Compiler Explorer</title>
+<style>
+:root{--bg:#0d1117;--panel:#161b22;--bar:#11161d;--bd:#30363d;--tx:#e6edf3;--mu:#8b949e;--ac:#58a6ff;--ok:#3fb950;--warn:#d29922;--err:#f85149;--kw:#ff7b72;--reg:#79c0ff;--num:#a5d6ff;--cm:#6e7681}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:13px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace;overflow:hidden}
+.app{display:flex;flex-direction:column;height:100vh}
+.top{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--bar);border-bottom:1px solid var(--bd);flex-wrap:wrap}
+.brand{font-weight:700;color:var(--ac);letter-spacing:.3px;margin-right:6px}
+.pill{font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--bd);background:var(--panel);color:var(--mu)}
+.pill.ok{color:var(--ok);border-color:#238636}
+.pill.err{color:var(--err);border-color:#da3633}
+.sp{flex:1}
+button,select,input{background:var(--panel);color:var(--tx);border:1px solid var(--bd);border-radius:6px;padding:5px 10px;font:inherit;font-size:12px}
+button{cursor:pointer}
+button:hover{border-color:var(--ac)}
+button.primary{background:#1f6feb;border-color:#388bfd;color:#fff;font-weight:600}
+button.primary:hover{background:#388bfd}
+button:disabled{opacity:.55;cursor:wait}
+.main{display:grid;grid-template-columns:180px 1fr 1fr;flex:1;min-height:0}
+@media(max-width:960px){.main{grid-template-columns:1fr;grid-template-rows:120px 1fr 1fr}}
+.side{background:var(--bar);border-right:1px solid var(--bd);display:flex;flex-direction:column;min-height:0}
+.pane{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--bd)}
+.pane:last-child{border-right:0}
+.hdr{display:flex;align-items:center;gap:6px;padding:6px 10px;background:var(--panel);border-bottom:1px solid var(--bd);font-size:11px;color:var(--mu);text-transform:uppercase;letter-spacing:.5px}
+.files{overflow:auto;flex:1;padding:6px}
+.file{display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:4px;padding:4px 8px;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file:hover{background:#21262d}
+.edwrap{display:flex;flex:1;min-height:0;background:var(--bg);overflow:hidden}
+.lnums{margin:0;padding:12px 8px 12px 10px;min-width:38px;text-align:right;color:var(--cm);background:#0b0f14;border-right:1px solid #21262d;user-select:none;overflow:hidden;font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}
+textarea{flex:1;margin:0;padding:12px;background:var(--bg);color:var(--tx);border:0;outline:0;resize:none;font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:4;white-space:pre;overflow:auto}
+.tabs{display:flex;gap:4px;padding:4px 8px;background:var(--panel);border-bottom:1px solid var(--bd)}
+.tab{background:transparent;border:1px solid transparent;border-radius:5px;padding:4px 9px;color:var(--mu);font-size:12px}
+.tab.active{background:var(--bg);border-color:var(--bd);color:var(--tx)}
+.view{flex:1;overflow:auto;padding:12px;margin:0;white-space:pre-wrap;word-break:break-word;font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;background:var(--bg)}
+.view.code{white-space:pre}
+.hide{display:none}
+.kw{color:var(--kw)}.reg{color:var(--reg)}.num{color:var(--num)}.lbl{color:var(--warn)}.cm{color:var(--cm)}.okt{color:var(--ok)}.errt{color:var(--err)}
+.barwrap{display:grid;gap:10px;max-width:520px}
+.row{display:grid;grid-template-columns:100px 1fr 78px;align-items:center;gap:8px;font-size:12px}
+.track{height:14px;background:#21262d;border-radius:4px;overflow:hidden}
+.fill{height:100%;background:var(--ac);min-width:2px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:16px}
+.card{background:var(--panel);border:1px solid var(--bd);border-radius:6px;padding:10px}
+.card b{display:block;font-size:16px;color:var(--tx);margin-top:2px}
+.status{padding:4px 12px;background:var(--bar);border-top:1px solid var(--bd);font-size:11px;color:var(--mu);display:flex;gap:12px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <span class="brand">NEXYS A7 · RV64GC Explorer</span>
+    <span id="netpill" class="pill">connecting...</span>
+    <select id="preset">
+      <option value="sum">Preset: Sum 1..100</option>
+      <option value="fib">Preset: Fibonacci</option>
+      <option value="gcd">Preset: GCD</option>
+      <option value="prime">Preset: Count Primes</option>
+      <option value="collatz">Preset: Collatz Steps</option>
+    </select>
+    <label class="pill" style="cursor:pointer"><input id="asmonly" type="checkbox" style="margin-right:4px">ASM only</label>
+    <span class="sp"></span>
+    <input id="fname" value="web_demo.c" style="width:130px" placeholder="filename.c">
+    <button id="savebtn">Save to SD</button>
+    <button id="runbtn" class="primary">Compile &amp; Run</button>
+  </div>
+  <div class="main">
+    <aside class="side">
+      <div class="hdr">SD Root <span class="sp"></span><button id="rfiles" style="padding:1px 6px;font-size:10px">↻</button></div>
+      <div id="files" class="files"></div>
+    </aside>
+    <section class="pane">
+      <div class="hdr">Source (on-board /compiler &rarr; /as &rarr; /ld)</div>
+      <div class="edwrap">
+        <pre id="lnums" class="lnums">1</pre>
+        <textarea id="src" spellcheck="false"></textarea>
+      </div>
+    </section>
+    <section class="pane">
+      <div class="tabs">
+        <button class="tab active" data-t="asm">RV64 ASM</button>
+        <button class="tab" data-t="out">Output</button>
+        <button class="tab" data-t="pipe">Pipeline</button>
+        <button class="tab" data-t="sys">Board Info</button>
+      </div>
+      <pre id="v-asm" class="view code"></pre>
+      <div id="v-out" class="view hide"></div>
+      <div id="v-pipe" class="view hide"></div>
+      <pre id="v-sys" class="view hide"></pre>
+    </section>
+  </div>
+  <div class="status">
+    <span id="stmsg">Ready · Ctrl+Enter to compile &amp; run</span>
+    <span class="sp"></span>
+    <span>FPGA Rocket Chip · r-core Rust OS · ext4 · zero-dep TCP/IP</span>
+  </div>
+</div>
+<script>
+const PRESETS = {
+sum: `int main() {\n    int i = 0;\n    int x = 0;\n    while (i <= 100) {\n        x = x + i;\n        i = i + 1;\n    }\n    putint(x);\n    return x;\n}\n`,
+fib: `int fib(int n) {\n    if (n <= 1) {\n        return n;\n    }\n    return fib(n - 1) + fib(n - 2);\n}\n\nint main() {\n    int res = fib(15);\n    putint(res);\n    return 0;\n}\n`,
+gcd: `int gcd(int a, int b) {\n    while (b != 0) {\n        int t = a % b;\n        a = b;\n        b = t;\n    }\n    return a;\n}\n\nint main() {\n    int g = gcd(1071, 462);\n    putint(g);\n    return g;\n}\n`,
+prime: `int is_prime(int n) {\n    if (n < 2) return 0;\n    int i = 2;\n    while (i * i <= n) {\n        if (n % i == 0) return 0;\n        i = i + 1;\n    }\n    return 1;\n}\n\nint main() {\n    int cnt = 0;\n    int n = 2;\n    while (n <= 500) {\n        if (is_prime(n)) cnt = cnt + 1;\n        n = n + 1;\n    }\n    putint(cnt);\n    return cnt;\n}\n`,
+collatz: `int steps(int n) {\n    int s = 0;\n    while (n > 1) {\n        if (n % 2 == 0) n = n / 2;\n        else n = 3 * n + 1;\n        s = s + 1;\n    }\n    return s;\n}\n\nint main() {\n    int r = steps(27);\n    putint(r);\n    return r;\n}\n`
+};
+const $=id=>document.getElementById(id);
+const src=$('src'),lnums=$('lnums'),runbtn=$('runbtn'),savebtn=$('savebtn');
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function syncNums(){
+  const n=src.value.split('\n').length;
+  let s='';for(let i=1;i<=n;i++)s+=i+(i<n?'\n':'');
+  lnums.textContent=s;
+}
+src.addEventListener('input',syncNums);
+src.addEventListener('scroll',()=>{lnums.scrollTop=src.scrollTop});
+src.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();runCompile();}
+  if(e.key==='Tab'){e.preventDefault();const p=src.selectionStart;src.value=src.value.slice(0,p)+'    '+src.value.slice(src.selectionEnd);src.selectionStart=src.selectionEnd=p+4;syncNums();}
+});
+function showTab(name){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.t===name));
+  ['asm','out','pipe','sys'].forEach(k=>$('v-'+k).classList.toggle('hide',k!==name));
+  if(name==='sys') loadInfo();
+}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
+function hiAsm(text){
+  return esc(text).split('\n').map(line=>{
+    if(/^\s*#/.test(line)) return '<span class="cm">'+line+'</span>';
+    if(/^\s*[.A-Za-z_][.A-Za-z0-9_]*:\s*$/.test(line)) return '<span class="lbl">'+line+'</span>';
+    return line
+      .replace(/\b(add|addi|addw|addiw|sub|subw|mul|div|rem|sd|ld|sw|lw|li|la|mv|call|ret|ecall|j|jr|jal|jalr|beq|bne|blt|bge|ble|bgt|seqz|snez|slti|slt|and|or|xor|slli|srli|srai)\b/g,'<span class="kw">$1</span>')
+      .replace(/\b(zero|ra|sp|gp|tp|t[0-6]|s[0-9]|s1[01]|a[0-7]|fp)\b/g,'<span class="reg">$1</span>')
+      .replace(/(\s)(-?\d+|0x[0-9a-fA-F]+)/g,'$1<span class="num">$2</span>');
+  }).join('\n');
+}
+function renderPipe(d){
+  const tot=Math.max(1,d.t_total_ms||1);
+  const row=(label,ms,col)=>`<div class="row"><span>${label}</span><div class="track"><div class="fill" style="width:${Math.max(2,Math.round(ms*100/tot))}%;background:${col}"></div></div><span>${ms} ms</span></div>`;
+  return `<div class="barwrap">${row('compiler',d.t_compile_ms,'#58a6ff')}${row('as',d.t_asm_ms,'#3fb950')}${row('ld',d.t_link_ms,'#d29922')}${row('run',d.t_run_ms,'#a371f7')}</div>`
+    + `<div class="kv"><div class="card"><span>Stage</span><b>${esc(d.stage)}</b></div>`
+    + `<div class="card"><span>Exit Code</span><b>${d.exit_code}</b></div>`
+    + `<div class="card"><span>Total Time</span><b>${d.t_total_ms} ms</b></div>`
+    + `<div class="card"><span>ASM Size</span><b>${d.asm_bytes} B</b></div>`
+    + `<div class="card"><span>Object Size</span><b>${d.obj_bytes} B</b></div>`
+    + `<div class="card"><span>ELF Binary</span><b>${d.elf_bytes} B</b></div></div>`;
+}
+async function runCompile(){
+  runbtn.disabled=true;
+  $('stmsg').textContent='Running /compiler -> /as -> /ld on Nexys A7...';
+  const mode=$('asmonly').checked?'asm':'run';
+  try{
+    const r=await fetch('/api/compile?mode='+mode,{method:'POST',headers:{'Content-Type':'text/plain'},body:src.value});
+    const d=await r.json();
+    $('v-asm').innerHTML=d.asm?hiAsm(d.asm):'<span class="cm">(no assembly generated)</span>';
+    const cls=d.stage==='ok'?'okt':'errt';
+    $('v-out').innerHTML=`<div class="${cls}" style="margin-bottom:8px"><b>stage:</b> ${esc(d.stage)} · <b>exit:</b> ${d.exit_code} · <b>time:</b> ${d.t_total_ms} ms</div>`
+      + (d.stdout?`<div><b>stdout:</b>\n${esc(d.stdout)}</div>`:'<div class="cm">(empty stdout)</div>')
+      + (d.stderr?`<div class="errt" style="margin-top:8px"><b>stderr / log:</b>\n${esc(d.stderr)}</div>`:'');
+    $('v-pipe').innerHTML=renderPipe(d);
+    $('stmsg').textContent=`Done: ${d.stage} (exit=${d.exit_code}, ${d.t_total_ms} ms)`;
+    showTab(mode==='asm'||d.stage==='compile_err'?'asm':'out');
+  }catch(e){
+    $('stmsg').textContent='Request failed: '+e;
+  }finally{runbtn.disabled=false;}
+}
+async function loadFiles(){
+  try{
+    const r=await fetch('/api/files');
+    const d=await r.json();
+    const box=$('files');box.innerHTML='';
+    (d.files||[]).forEach(name=>{
+      const b=document.createElement('button');
+      b.className='file';b.textContent=name;
+      b.onclick=async()=>{
+        const fr=await fetch('/api/file?name='+encodeURIComponent(name));
+        if(fr.ok){src.value=await fr.text();$('fname').value=name;syncNums();$('stmsg').textContent='Loaded /'+name;}
+      };
+      box.appendChild(b);
+    });
+  }catch(e){}
+}
+async function saveFile(){
+  const name=$('fname').value.trim();
+  if(!name)return;
+  savebtn.disabled=true;
+  try{
+    const r=await fetch('/api/save?name='+encodeURIComponent(name),{method:'POST',headers:{'Content-Type':'text/plain'},body:src.value});
+    const d=await r.json();
+    $('stmsg').textContent=d.ok?`Saved ${d.bytes} B to /${name}`:`Save failed: ${d.error}`;
+    loadFiles();
+  }catch(e){$('stmsg').textContent='Save failed: '+e;}finally{savebtn.disabled=false;}
+}
+async function loadInfo(){
+  try{
+    const r=await fetch('/api/info');
+    const d=await r.json();
+    const pill=$('netpill');
+    pill.textContent=`${d.ip} · ${d.link} · ${d.procs} procs`;
+    pill.className='pill '+(d.link==='UP'?'ok':'err');
+    $('v-sys').textContent=`=== /dev/netctl ===\n${d.netctl}\n=== /proc/meminfo ===\n${d.meminfo}\n=== /proc/uptime ===\n${d.uptime}\nactive_procs: ${d.procs}\n`;
+  }catch(e){
+    $('netpill').textContent='offline';
+    $('netpill').className='pill err';
+  }
+}
+$('preset').onchange=e=>{src.value=PRESETS[e.target.value]||'';syncNums();};
+runbtn.onclick=runCompile;
+savebtn.onclick=saveFile;
+$('rfiles').onclick=loadFiles;
+src.value=PRESETS.sum;syncNums();loadInfo();loadFiles();
+</script>
+</body>
+</html>
